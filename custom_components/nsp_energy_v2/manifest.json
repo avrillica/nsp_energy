@@ -1,12 +1,15 @@
 {
   "domain": "nsp_energy_v2",
   "name": "NSP Energy Monitor",
-  "version": "2.1.9",
-  "documentation": "https://github.com/avrillica/nsp_energy",
-  "issue_tracker": "https://github.com/avrillica/nsp_energy/issues",
-  "dependencies": [],
-  "codeowners": ["@avrillica"],
+  "codeowners": [
+    "@avrillica"
+  ],
   "config_flow": true,
-  "iot_class": "local_polling",
-  "integration_type": "service"
+  "dependencies": [],
+  "documentation": "https://github.com/avrillica/nsp_energy",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/avrillica/nsp_energy/issues",
+  "requirements": [],
+  "version": "3.0.0"
 }

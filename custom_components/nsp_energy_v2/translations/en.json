@@ -1,29 +1,156 @@
 {
   "config": {
+    "abort": {
+      "already_configured": "NSP Energy Monitor is already set up. Use Configure on the integration card to change the plan, rates or tax."
+    },
+    "error": {
+      "bad_hours": "Hours must look like 7-12, 16-23 (24-hour clock, 0-24).",
+      "overlap": "An hour can't be both peak and mid-peak in the same season."
+    },
     "step": {
       "user": {
-        "title": "NSP Energy Setup",
-        "description": "Enter your current TOD (Time-of-Day) rates. **WARNING:** Do not change these unless NSP officially changes their tariffs. Default values are for 2026.",
+        "title": "NSP Energy Monitor",
+        "description": "Pick the rate plan printed on your power bill.\n\n**Which plan am I on?**\n- Most Nova Scotia Power customers: **Standard Residential** (one price all day).\n- If you signed up for peak / off-peak pricing with NSP: **Time-of-Day**.\n- If you joined NSP's 2025-26 pilots: **Time-of-Use** or **Critical Peak Pricing**.\n- If your power comes from a town utility (Antigonish, Berwick, Canso, Lunenburg, Mahone Bay, Riverport): **Custom flat rate**, or **Custom time-of-day** if the town bills you by time of day.\n\nYour postal code can't tell which plan you're on: the plan belongs to your account, and town utilities share postal codes with NSP areas around them. Your bill shows the rate name.\n\n**Automatic updates** read your plan's page on nspower.ca by themselves (the two custom plans never update). **Tax:** Nova Scotia HST is 14%, and residential power bills get a 9% Your Energy Rebate, so the effective tax is 5%.",
         "data": {
-          "peak_price": "Peak Rate ($/kWh)",
-          "mid_price": "Mid-Peak Rate ($/kWh)",
-          "offpeak_price": "Off-Peak Rate ($/kWh)",
-          "include_tax": "Include 15% HST in price"
+          "rate_plan": "Rate plan",
+          "auto_update": "Update NSP rates automatically from nspower.ca",
+          "update_interval_days": "Check nspower.ca every",
+          "notify_rate_changes": "Notify me when NSP changes the rates",
+          "include_tax": "Include tax in prices",
+          "hst_percent": "HST",
+          "rebate_percent": "Your Energy Rebate"
+        },
+        "data_description": {
+          "auto_update": "Off = always use the prices you type on the next page.",
+          "update_interval_days": "NSP changes rates a few times a year; 7 days is plenty. A failed check is retried after 6 hours.",
+          "include_tax": "Shows prices like your bill: HST minus the rebate (14% - 9% = 5%). Turn off to see prices before tax.",
+          "rebate_percent": "Provincial part of HST, credited automatically on residential bills. Use 0 for a commercial account."
+        }
+      },
+      "rates": {
+        "title": "Prices (before tax, $/kWh)",
+        "description": "{help}\n\n{auto_note}",
+        "data": {
+          "tod__peak": "On-peak",
+          "tod__mid_peak": "Mid-peak",
+          "tod__off_peak": "Off-peak",
+          "standard__flat": "Energy charge",
+          "custom__flat": "Energy charge",
+          "tou__peak": "Winter peak (Nov-Mar, weekdays 7-11am & 5-9pm)",
+          "tou__off_peak": "Winter off-peak (Nov-Mar, all other hours)",
+          "tou__summer": "Summer (Apr-Oct, all hours)",
+          "cpp__critical_peak": "Critical peak event",
+          "cpp__off_peak": "Winter off-peak (Nov-Mar, outside events)",
+          "cpp__summer": "Summer (Apr-Oct, all hours) - check your bill",
+          "cpp_event_entity": "Critical peak event entity",
+          "custom_tod__peak": "Peak price",
+          "custom_tod__mid_peak": "Mid-peak price",
+          "custom_tod__off_peak": "Off-peak price",
+          "ctod_winter_months": "Winter months",
+          "ctod_winter_peak_hours": "Winter weekday peak hours",
+          "ctod_winter_mid_hours": "Winter weekday mid-peak hours",
+          "ctod_other_peak_hours": "Rest-of-year weekday peak hours",
+          "ctod_other_mid_hours": "Rest-of-year weekday mid-peak hours",
+          "ctod_weekends_holidays_offpeak": "Weekends and holidays are off-peak all day"
+        },
+        "data_description": {
+          "cpp_event_entity": "Something that is ON during an event, e.g. an input_boolean you switch on from NSP's text/email alert. Leave empty if you don't have one.",
+          "ctod_winter_months": "Months that use the winter hours. All other months use the rest-of-year hours.",
+          "ctod_winter_peak_hours": "24-hour ranges, end hour not included, e.g. 7-12, 16-23. Leave empty for none.",
+          "ctod_winter_mid_hours": "e.g. 12-16. Hours not listed as peak or mid-peak are off-peak.",
+          "ctod_other_peak_hours": "Leave empty if there is no peak outside winter.",
+          "ctod_other_mid_hours": "e.g. 7-23."
         }
       }
     }
   },
   "options": {
+    "error": {
+      "bad_hours": "Hours must look like 7-12, 16-23 (24-hour clock, 0-24).",
+      "overlap": "An hour can't be both peak and mid-peak in the same season."
+    },
     "step": {
       "init": {
-        "title": "Update NSP Rates",
-        "description": "Adjust your prices here. Changes will apply immediately to all sensors.",
+        "title": "NSP Energy Monitor",
+        "description": "Pick the rate plan printed on your power bill.\n\n**Which plan am I on?**\n- Most Nova Scotia Power customers: **Standard Residential** (one price all day).\n- If you signed up for peak / off-peak pricing with NSP: **Time-of-Day**.\n- If you joined NSP's 2025-26 pilots: **Time-of-Use** or **Critical Peak Pricing**.\n- If your power comes from a town utility (Antigonish, Berwick, Canso, Lunenburg, Mahone Bay, Riverport): **Custom flat rate**, or **Custom time-of-day** if the town bills you by time of day.\n\nYour postal code can't tell which plan you're on: the plan belongs to your account, and town utilities share postal codes with NSP areas around them. Your bill shows the rate name.\n\n**Automatic updates** read your plan's page on nspower.ca by themselves (the two custom plans never update). **Tax:** Nova Scotia HST is 14%, and residential power bills get a 9% Your Energy Rebate, so the effective tax is 5%.",
         "data": {
-          "peak_price": "Peak Rate ($/kWh)",
-          "mid_price": "Mid-Peak Rate ($/kWh)",
-          "offpeak_price": "Off-Peak Rate ($/kWh)",
-          "include_tax": "Include 15% HST in price"
+          "rate_plan": "Rate plan",
+          "auto_update": "Update NSP rates automatically from nspower.ca",
+          "update_interval_days": "Check nspower.ca every",
+          "notify_rate_changes": "Notify me when NSP changes the rates",
+          "include_tax": "Include tax in prices",
+          "hst_percent": "HST",
+          "rebate_percent": "Your Energy Rebate"
+        },
+        "data_description": {
+          "auto_update": "Off = always use the prices you type on the next page.",
+          "update_interval_days": "NSP changes rates a few times a year; 7 days is plenty. A failed check is retried after 6 hours.",
+          "include_tax": "Shows prices like your bill: HST minus the rebate (14% - 9% = 5%). Turn off to see prices before tax.",
+          "rebate_percent": "Provincial part of HST, credited automatically on residential bills. Use 0 for a commercial account."
         }
+      },
+      "rates": {
+        "title": "Prices (before tax, $/kWh)",
+        "description": "{help}\n\n{auto_note}",
+        "data": {
+          "tod__peak": "On-peak",
+          "tod__mid_peak": "Mid-peak",
+          "tod__off_peak": "Off-peak",
+          "standard__flat": "Energy charge",
+          "custom__flat": "Energy charge",
+          "tou__peak": "Winter peak (Nov-Mar, weekdays 7-11am & 5-9pm)",
+          "tou__off_peak": "Winter off-peak (Nov-Mar, all other hours)",
+          "tou__summer": "Summer (Apr-Oct, all hours)",
+          "cpp__critical_peak": "Critical peak event",
+          "cpp__off_peak": "Winter off-peak (Nov-Mar, outside events)",
+          "cpp__summer": "Summer (Apr-Oct, all hours) - check your bill",
+          "cpp_event_entity": "Critical peak event entity",
+          "custom_tod__peak": "Peak price",
+          "custom_tod__mid_peak": "Mid-peak price",
+          "custom_tod__off_peak": "Off-peak price",
+          "ctod_winter_months": "Winter months",
+          "ctod_winter_peak_hours": "Winter weekday peak hours",
+          "ctod_winter_mid_hours": "Winter weekday mid-peak hours",
+          "ctod_other_peak_hours": "Rest-of-year weekday peak hours",
+          "ctod_other_mid_hours": "Rest-of-year weekday mid-peak hours",
+          "ctod_weekends_holidays_offpeak": "Weekends and holidays are off-peak all day"
+        },
+        "data_description": {
+          "cpp_event_entity": "Something that is ON during an event, e.g. an input_boolean you switch on from NSP's text/email alert. Leave empty if you don't have one.",
+          "ctod_winter_months": "Months that use the winter hours. All other months use the rest-of-year hours.",
+          "ctod_winter_peak_hours": "24-hour ranges, end hour not included, e.g. 7-12, 16-23. Leave empty for none.",
+          "ctod_winter_mid_hours": "e.g. 12-16. Hours not listed as peak or mid-peak are off-peak.",
+          "ctod_other_peak_hours": "Leave empty if there is no peak outside winter.",
+          "ctod_other_mid_hours": "e.g. 7-23."
+        }
+      }
+    }
+  },
+  "selector": {
+    "rate_plan": {
+      "options": {
+        "tod": "NSP Time-of-Day (on-peak / mid-peak / off-peak)",
+        "standard": "NSP Standard Residential (one flat price)",
+        "tou": "NSP Time-of-Use pilot (winter peak / off-peak, flat summer)",
+        "cpp": "NSP Critical Peak Pricing pilot (event-based)",
+        "custom": "Custom flat rate (town utilities, any other single price)",
+        "custom_tod": "Custom time-of-day (your own hours and prices)"
+      }
+    },
+    "month": {
+      "options": {
+        "1": "January",
+        "2": "February",
+        "3": "March",
+        "4": "April",
+        "5": "May",
+        "6": "June",
+        "7": "July",
+        "8": "August",
+        "9": "September",
+        "10": "October",
+        "11": "November",
+        "12": "December"
       }
     }
   }

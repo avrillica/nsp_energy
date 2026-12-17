@@ -1,4 +1,4 @@
-# NSP Energy Rates: User Guide & Installation (v2.1.6)
+# NSP Energy Rates: User Guide & Installation (v3.0.0)
 
 ## 💡 About the Billing Structure
 With the full deployment of smart meters across Nova Scotia, billing has transitioned to **Time-Varying Pricing (TVP)**. This means the cost of electricity is no longer a flat rate; it changes based on *when* you use it. 
@@ -30,3 +30,6 @@ If your monitoring device provides real-time power (W or kW) but not cumulative 
 2. Under **Electricity Grid**, click **Add Consumption**.
 3. Select your **kWh sensor**.
 4. Choose **"Use an entity with current price"** and select `sensor.nsp_current_price`.
+
+## ⚙️ Choosing your plan
+After adding the integration, pick the rate plan printed on your bill (Time-of-Day, Standard, Time-of-Use pilot, Critical Peak pilot, or a custom flat rate). Leave **Update rates automatically** on to keep prices in sync with nspower.ca, or turn it off and type the rates yourself. See the README for details.
