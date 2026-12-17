@@ -102,7 +102,7 @@ class CurrentPeriod(NSPEntity, SensorEntity):
         return {
             "rate_plan": self.rates.plan,
             "is_holiday_or_weekend": schedule.is_off_day(dt_util.now().date()),
-            "next_24h": schedule.upcoming(self.rates.plan, dt_util.now(), 24),
+            "next_24h": schedule.upcoming(self.rates.plan, dt_util.now(), 24, self.rates.custom),
         }
 
 

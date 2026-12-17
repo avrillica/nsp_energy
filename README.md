@@ -12,7 +12,19 @@ A Home Assistant integration for **Nova Scotia Power (NSP)** customers. It knows
 | **Standard Residential** | One flat rate, all day, all year. |
 | **Time-of-Use pilot** | Nov–Mar weekdays: peak 7–11am and 5–9pm, off-peak otherwise. Apr–Oct: one lower rate 24/7. |
 | **Critical Peak Pricing pilot** | Nov–Mar: low off-peak rate, very high rate during 4-hour critical peak events. Apr–Oct: one rate. |
-| **Custom flat rate** | Type your own rate, e.g. a municipal utility (Berwick, Lunenburg, Mahone Bay, Antigonish…). |
+| **Custom flat rate** | One price you type in, e.g. a town utility's rate. |
+| **Custom time-of-day** | Your own hours and prices (peak / mid-peak / off-peak, winter months, weekends). For town utilities that bill by time of day, or if NSP changes its hours. |
+
+## Which plan am I on?
+
+Look at the rate name on your power bill.
+
+* **Most NSP customers** are on **Standard Residential** (one price all day).
+* Signed up with NSP for peak/off-peak pricing → **Time-of-Day**.
+* Joined NSP's 2025–26 pilots (now closed to new applicants) → **Time-of-Use** or **Critical Peak Pricing**.
+* Power from a **town utility** instead of NSP: Antigonish, Berwick, Canso (Guysborough), Lunenburg, Mahone Bay or Riverport. These towns set their own prices, approved by the Nova Scotia Energy Board. Use **Custom flat rate**, or **Custom time-of-day** if your bill has time-of-day pricing, and copy the prices from your bill.
+
+**Why not by postal code?** The plan belongs to your account, not your address: two neighbours can be on different NSP plans. Town utilities also share postal codes with the NSP-served areas around them, so a postal code can't reliably say who supplies you.
 
 Default rates (before tax) are NSP's published rates **as of May 1, 2026**:
 
@@ -23,7 +35,15 @@ Default rates (before tax) are NSP's published rates **as of May 1, 2026**:
 | Time-of-Use | winter peak 37.321 · winter off-peak 19.128 · summer 13.213 |
 | Critical Peak | event 182.871 · winter off-peak 16.215 · summer 13.213 *(summer not published, check your bill)* |
 
-Base charge ($20.08/month) is not part of the per-kWh price.
+Base charge ($20.08/month on NSP plans) is not part of the per-kWh price.
+
+## Custom time-of-day
+
+Set the winter months, then weekday peak and mid-peak hours for winter and for the rest of the year. Hours are 24-hour ranges, end hour not included: `7-12, 16-23` means 7:00–11:59 and 16:00–22:59; `22-6` wraps past midnight. Any hour not listed is off-peak. You can choose whether weekends and holidays are off-peak all day. The form starts with NSP's Time-of-Day schedule, so you only change what differs.
+
+Example, a town rate with winter peaks 7am–1pm and 4–10pm, mid-peak 1–4pm: winter peak `7-13, 16-22`, winter mid-peak `13-16`, rest of year mid-peak `7-22`.
+
+Custom plans are never updated automatically: update the prices when your bill shows a change.
 
 ## Automatic rate updates
 

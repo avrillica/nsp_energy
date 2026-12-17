@@ -9,8 +9,9 @@ PLAN_STANDARD = "standard"  # Standard Residential (flat, all day, all year)
 PLAN_TOU = "tou"            # Time-of-Use rate pilot
 PLAN_CPP = "cpp"            # Critical Peak Pricing rate pilot
 PLAN_CUSTOM = "custom"      # Any other flat rate typed in by the user
+PLAN_CUSTOM_TOD = "custom_tod"  # User-defined hours + prices (town utilities, future schedules)
 
-PLANS = [PLAN_TOD, PLAN_STANDARD, PLAN_TOU, PLAN_CPP, PLAN_CUSTOM]
+PLANS = [PLAN_TOD, PLAN_STANDARD, PLAN_TOU, PLAN_CPP, PLAN_CUSTOM, PLAN_CUSTOM_TOD]
 
 # Periods each plan uses (order = most to least expensive, used for checks).
 PLAN_PERIODS = {
@@ -19,6 +20,7 @@ PLAN_PERIODS = {
     PLAN_TOU: ["peak", "off_peak", "summer"],
     PLAN_CPP: ["critical_peak", "off_peak", "summer"],
     PLAN_CUSTOM: ["flat"],
+    PLAN_CUSTOM_TOD: ["peak", "mid_peak", "off_peak"],
 }
 
 # Rates in $/kWh before tax. Source: nspower.ca, "Rates updated as of May 1, 2026".
@@ -30,6 +32,7 @@ DEFAULT_RATES = {
     PLAN_TOU: {"peak": 0.37321, "off_peak": 0.19128, "summer": 0.13213},
     PLAN_CPP: {"critical_peak": 1.82871, "off_peak": 0.16215, "summer": 0.13213},
     PLAN_CUSTOM: {"flat": 0.19128},
+    PLAN_CUSTOM_TOD: {"peak": 0.25188, "mid_peak": 0.20263, "off_peak": 0.12436},
 }
 DEFAULT_RATES_DATE = "2026-05-01"
 
@@ -50,6 +53,22 @@ CONF_REBATE = "rebate_percent"
 CONF_CPP_EVENT_ENTITY = "cpp_event_entity"
 CONF_NOTIFY_CHANGES = "notify_rate_changes"
 CONF_UPDATE_DAYS = "update_interval_days"
+
+# Custom time-of-day schedule (hours are 24h ranges, end hour not included).
+CONF_CT_WINTER_MONTHS = "ctod_winter_months"
+CONF_CT_WINTER_PEAK = "ctod_winter_peak_hours"
+CONF_CT_WINTER_MID = "ctod_winter_mid_hours"
+CONF_CT_OTHER_PEAK = "ctod_other_peak_hours"
+CONF_CT_OTHER_MID = "ctod_other_mid_hours"
+CONF_CT_OFFDAYS = "ctod_weekends_holidays_offpeak"
+CT_DEFAULTS = {  # = NSP Time-of-Day schedule, as a starting point
+    CONF_CT_WINTER_MONTHS: ["12", "1", "2"],
+    CONF_CT_WINTER_PEAK: "7-12, 16-23",
+    CONF_CT_WINTER_MID: "12-16",
+    CONF_CT_OTHER_PEAK: "",
+    CONF_CT_OTHER_MID: "7-23",
+    CONF_CT_OFFDAYS: True,
+}
 
 # Manual rates are stored as "<plan>__<period>", e.g. "tod__peak".
 def rate_key(plan: str, period: str) -> str:

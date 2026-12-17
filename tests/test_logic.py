@@ -122,5 +122,49 @@ class Parsing(unittest.TestCase):
             parser.sanity_check({"peak": 25.0}, None, 0.4)
 
 
+class CustomTimeOfDay(unittest.TestCase):
+    def test_parse_hours(self):
+        self.assertEqual(schedule.parse_hours("7-12, 16-23"),
+                         frozenset(list(range(7, 12)) + list(range(16, 23))))
+        self.assertEqual(schedule.parse_hours("22-6"), frozenset([22, 23, 0, 1, 2, 3, 4, 5]))
+        self.assertEqual(schedule.parse_hours(""), frozenset())
+        self.assertEqual(schedule.parse_hours("0-24"), frozenset(range(24)))
+        for bad in ("7", "7-7", "25-3", "a-b"):
+            with self.assertRaises(ValueError):
+                schedule.parse_hours(bad)
+
+    def test_overlap_rejected(self):
+        with self.assertRaises(ValueError):
+            schedule.custom_schedule({"winter_months": ["12"], "winter_peak": "7-13",
+                                      "winter_mid": "12-16", "other_peak": "",
+                                      "other_mid": "", "offdays_offpeak": True})
+
+    def test_lunenburg_style(self):
+        # Lunenburg TOD: winter 7am-1pm & 4-10pm high, 1-4pm mid, 10pm-7am low.
+        c = schedule.custom_schedule({"winter_months": ["12", "1", "2"],
+                                      "winter_peak": "7-13, 16-22", "winter_mid": "13-16",
+                                      "other_peak": "", "other_mid": "7-22",
+                                      "offdays_offpeak": True})
+        p = lambda *a: schedule.period_at("custom_tod", datetime(*a), False, c)
+        self.assertEqual(p(2026, 12, 17, 12), "peak")
+        self.assertEqual(p(2026, 12, 17, 13), "mid_peak")
+        self.assertEqual(p(2026, 12, 17, 22), "off_peak")
+        self.assertEqual(p(2026, 12, 19, 12), "off_peak")   # Saturday
+        self.assertEqual(p(2026, 7, 8, 12), "mid_peak")
+        self.assertEqual(schedule.next_change("custom_tod", datetime(2026, 12, 17, 12, 30), False, c),
+                         datetime(2026, 12, 17, 13))
+
+    def test_matches_nsp_tod_by_default(self):
+        c = schedule.custom_schedule({"winter_months": ["12", "1", "2"],
+                                      "winter_peak": "7-12, 16-23", "winter_mid": "12-16",
+                                      "other_peak": "", "other_mid": "7-23",
+                                      "offdays_offpeak": True})
+        t = datetime(2026, 1, 1)
+        for h in range(24 * 365):
+            when = t.replace() + __import__("datetime").timedelta(hours=h)
+            self.assertEqual(schedule.period_at("custom_tod", when, False, c),
+                             schedule.period_at("tod", when), when)
+
+
 if __name__ == "__main__":
     unittest.main()

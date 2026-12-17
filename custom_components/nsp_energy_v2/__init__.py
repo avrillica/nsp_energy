@@ -25,7 +25,9 @@ from .const import (
     CHECK_EVERY_HOURS, CONF_NOTIFY_CHANGES, CONF_PLAN, CONF_REBATE,
     CONF_UPDATE_DAYS, DEFAULT_HST, DEFAULT_RATES, DEFAULT_REBATE, DEFAULT_UPDATE_DAYS, DOMAIN, LEGACY_DEFAULTS, LEGACY_MID, LEGACY_OFF,
     LEGACY_PEAK, MAX_AUTO_CHANGE, PLAN_PERIODS, PLAN_TOD,
-    PLATFORMS, RATE_URLS, SIGNAL_UPDATE, rate_key,
+    PLAN_CUSTOM_TOD, PLATFORMS, RATE_URLS, SIGNAL_UPDATE, rate_key,
+    CT_DEFAULTS, CONF_CT_WINTER_MONTHS, CONF_CT_WINTER_PEAK, CONF_CT_WINTER_MID,
+    CONF_CT_OTHER_PEAK, CONF_CT_OTHER_MID, CONF_CT_OFFDAYS,
 )
 from .parser import PARSERS, ParseError, page_text, sanity_check
 
@@ -56,6 +58,14 @@ class NSPRates:
             p: float(cfg.get(rate_key(self.plan, p), DEFAULT_RATES[self.plan][p]))
             for p in PLAN_PERIODS[self.plan]
         }
+        self.custom = None
+        if self.plan == PLAN_CUSTOM_TOD:
+            g = lambda k: cfg.get(k, CT_DEFAULTS[k])  # noqa: E731
+            self.custom = schedule.custom_schedule({
+                "winter_months": g(CONF_CT_WINTER_MONTHS),
+                "winter_peak": g(CONF_CT_WINTER_PEAK), "winter_mid": g(CONF_CT_WINTER_MID),
+                "other_peak": g(CONF_CT_OTHER_PEAK), "other_mid": g(CONF_CT_OTHER_MID),
+                "offdays_offpeak": g(CONF_CT_OFFDAYS)})
         self.fetched: dict[str, float] = {}
         self.last_check: datetime | None = None
         self.last_success: datetime | None = None
@@ -97,14 +107,14 @@ class NSPRates:
     def period(self, when: datetime | None = None) -> str:
         """Period now (honours a live CPP event) or at a future time."""
         if when is None:
-            return schedule.period_at(self.plan, dt_util.now(), self.cpp_event())
-        return schedule.period_at(self.plan, when)
+            return schedule.period_at(self.plan, dt_util.now(), self.cpp_event(), self.custom)
+        return schedule.period_at(self.plan, when, False, self.custom)
 
     def price(self, period: str) -> float:
         return round(self.base_rates[period] * self.tax_multiplier, 5)
 
     def next_change(self) -> datetime | None:
-        return schedule.next_change(self.plan, dt_util.now(), self.cpp_event())
+        return schedule.next_change(self.plan, dt_util.now(), self.cpp_event(), self.custom)
 
     # ---- lifecycle ------------------------------------------------------
     async def async_start(self) -> None:

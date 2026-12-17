@@ -62,7 +62,48 @@ def is_off_day(d: date) -> bool:
     return d.weekday() >= 5 or d in ns_holidays(d.year)
 
 
-def period_at(plan: str, t: datetime, cpp_event: bool = False) -> str:
+def parse_hours(text: str) -> frozenset[int]:
+    """'7-12, 16-23' -> hours {7..11, 16..22}. '22-6' wraps past midnight.
+
+    Raises ValueError on bad input.
+    """
+    hours: set[int] = set()
+    for part in (text or "").replace(" ", "").split(","):
+        if not part:
+            continue
+        start_s, sep, end_s = part.partition("-")
+        if not sep:
+            raise ValueError(f"'{part}' is not a range like 7-12")
+        start, end = int(start_s), int(end_s)
+        if not (0 <= start <= 23 and 0 <= end <= 24) or start == end:
+            raise ValueError(f"'{part}' must use hours 0-24")
+        if start < end:
+            hours.update(range(start, end))
+        else:  # wraps past midnight, e.g. 22-6
+            hours.update(range(start, 24))
+            hours.update(range(0, end))
+    return frozenset(hours)
+
+
+def custom_schedule(cfg: dict) -> dict:
+    """Validate and pre-parse a custom time-of-day schedule."""
+    sched = {
+        "winter_months": frozenset(int(m) for m in cfg["winter_months"]),
+        "winter_peak": parse_hours(cfg["winter_peak"]),
+        "winter_mid": parse_hours(cfg["winter_mid"]),
+        "other_peak": parse_hours(cfg["other_peak"]),
+        "other_mid": parse_hours(cfg["other_mid"]),
+        "offdays_offpeak": bool(cfg["offdays_offpeak"]),
+    }
+    for season in ("winter", "other"):
+        both = sched[f"{season}_peak"] & sched[f"{season}_mid"]
+        if both:
+            raise ValueError(f"{season}: hours {sorted(both)} are both peak and mid-peak")
+    return sched
+
+
+def period_at(plan: str, t: datetime, cpp_event: bool = False,
+              custom: dict | None = None) -> str:
     """Rate period for a plan at local time t."""
     h, m = t.hour, t.month
     if plan in ("standard", "custom"):
@@ -93,10 +134,23 @@ def period_at(plan: str, t: datetime, cpp_event: bool = False) -> str:
             return "critical_peak"
         return "off_peak"
 
+    if plan == "custom_tod":
+        if custom is None:
+            raise ValueError("custom_tod needs a schedule")
+        if custom["offdays_offpeak"] and is_off_day(t.date()):
+            return "off_peak"
+        season = "winter" if m in custom["winter_months"] else "other"
+        if h in custom[f"{season}_peak"]:
+            return "peak"
+        if h in custom[f"{season}_mid"]:
+            return "mid_peak"
+        return "off_peak"
+
     raise ValueError(f"unknown plan {plan}")
 
 
-def next_change(plan: str, t: datetime, cpp_event: bool = False) -> datetime | None:
+def next_change(plan: str, t: datetime, cpp_event: bool = False,
+                custom: dict | None = None) -> datetime | None:
     """Start of the next different period (all boundaries are on the hour).
 
     CPP events are announced, not scheduled, so they are not predicted.
@@ -104,20 +158,21 @@ def next_change(plan: str, t: datetime, cpp_event: bool = False) -> datetime | N
     """
     if plan in ("standard", "custom"):
         return None
-    current = period_at(plan, t, cpp_event)
+    current = period_at(plan, t, cpp_event, custom)
     probe = t.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
     for _ in range(24 * 400):  # a full year covers every seasonal change
-        if period_at(plan, probe, False) != current:
+        if period_at(plan, probe, False, custom) != current:
             return probe
         probe += timedelta(hours=1)
     return None
 
 
-def upcoming(plan: str, t: datetime, hours: int = 24) -> list[dict]:
+def upcoming(plan: str, t: datetime, hours: int = 24,
+             custom: dict | None = None) -> list[dict]:
     """Hour-by-hour periods for the next N hours (for automations/charts)."""
     start = t.replace(minute=0, second=0, microsecond=0)
     return [
         {"start": (start + timedelta(hours=i)).isoformat(),
-         "period": period_at(plan, start + timedelta(hours=i))}
+         "period": period_at(plan, start + timedelta(hours=i), False, custom)}
         for i in range(hours)
     ]
