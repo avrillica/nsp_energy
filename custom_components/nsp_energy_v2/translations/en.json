@@ -1,14 +1,43 @@
 {
   "config": {
+    "abort": {
+      "already_configured": "NSP Energy Monitor is already set up. Use Configure on the integration card to change the plan or rates."
+    },
     "step": {
       "user": {
-        "title": "NSP Energy Setup",
-        "description": "Enter your current TOD (Time-of-Day) rates. **WARNING:** Do not change these unless NSP officially changes their tariffs. Default values are for 2026.",
+        "title": "NSP Energy Monitor",
+        "description": "Pick the Nova Scotia Power rate plan shown on your bill. With auto-update on, the rates are read from nspower.ca once a day and whenever you press NSP Refresh Rates. Custom flat rate never updates automatically.",
         "data": {
-          "peak_price": "Peak Rate ($/kWh)",
-          "mid_price": "Mid-Peak Rate ($/kWh)",
-          "offpeak_price": "Off-Peak Rate ($/kWh)",
-          "include_tax": "Include 15% HST in price"
+          "rate_plan": "Rate plan",
+          "auto_update": "Update rates automatically from nspower.ca",
+          "notify_rate_changes": "Notify me when NSP changes the rates",
+          "include_tax": "Include tax in prices",
+          "hst_percent": "HST",
+          "rebate_percent": "Your Energy Rebate (provincial part of HST, credited on residential bills)"
+        },
+        "data_description": {
+          "include_tax": "Prices are shown with HST minus the rebate, like your bill. 14% HST - 9% rebate = 5% effective."
+        }
+      },
+      "rates": {
+        "title": "{plan} rates (before tax)",
+        "description": "{auto_note}",
+        "data": {
+          "tod__peak": "On-peak",
+          "tod__mid_peak": "Mid-peak",
+          "tod__off_peak": "Off-peak",
+          "standard__flat": "Energy charge",
+          "custom__flat": "Energy charge",
+          "tou__peak": "Winter peak (Nov-Mar, weekdays 7-11 am & 5-9 pm)",
+          "tou__off_peak": "Winter off-peak (Nov-Mar, all other hours)",
+          "tou__summer": "Summer (Apr-Oct, all hours)",
+          "cpp__critical_peak": "Critical peak event",
+          "cpp__off_peak": "Winter off-peak (Nov-Mar, outside events)",
+          "cpp__summer": "Summer (Apr-Oct, all hours) - check your bill",
+          "cpp_event_entity": "Critical peak event entity"
+        },
+        "data_description": {
+          "cpp_event_entity": "An on/off entity that is ON during a critical peak event, e.g. an input_boolean you switch from the NSP text/email alert. Leave empty if you don't have one."
         }
       }
     }
@@ -16,14 +45,51 @@
   "options": {
     "step": {
       "init": {
-        "title": "Update NSP Rates",
-        "description": "Adjust your prices here. Changes will apply immediately to all sensors.",
+        "title": "NSP Energy Monitor",
+        "description": "Change your rate plan, auto-update and tax settings. The next page shows the rates.",
         "data": {
-          "peak_price": "Peak Rate ($/kWh)",
-          "mid_price": "Mid-Peak Rate ($/kWh)",
-          "offpeak_price": "Off-Peak Rate ($/kWh)",
-          "include_tax": "Include 15% HST in price"
+          "rate_plan": "Rate plan",
+          "auto_update": "Update rates automatically from nspower.ca",
+          "notify_rate_changes": "Notify me when NSP changes the rates",
+          "include_tax": "Include tax in prices",
+          "hst_percent": "HST",
+          "rebate_percent": "Your Energy Rebate (provincial part of HST, credited on residential bills)"
+        },
+        "data_description": {
+          "include_tax": "Prices are shown with HST minus the rebate, like your bill. 14% HST - 9% rebate = 5% effective."
         }
+      },
+      "rates": {
+        "title": "{plan} rates (before tax)",
+        "description": "{auto_note}",
+        "data": {
+          "tod__peak": "On-peak",
+          "tod__mid_peak": "Mid-peak",
+          "tod__off_peak": "Off-peak",
+          "standard__flat": "Energy charge",
+          "custom__flat": "Energy charge",
+          "tou__peak": "Winter peak (Nov-Mar, weekdays 7-11 am & 5-9 pm)",
+          "tou__off_peak": "Winter off-peak (Nov-Mar, all other hours)",
+          "tou__summer": "Summer (Apr-Oct, all hours)",
+          "cpp__critical_peak": "Critical peak event",
+          "cpp__off_peak": "Winter off-peak (Nov-Mar, outside events)",
+          "cpp__summer": "Summer (Apr-Oct, all hours) - check your bill",
+          "cpp_event_entity": "Critical peak event entity"
+        },
+        "data_description": {
+          "cpp_event_entity": "An on/off entity that is ON during a critical peak event, e.g. an input_boolean you switch from the NSP text/email alert. Leave empty if you don't have one."
+        }
+      }
+    }
+  },
+  "selector": {
+    "rate_plan": {
+      "options": {
+        "tod": "Time-of-Day (peak / mid-peak / off-peak)",
+        "standard": "Standard Residential (one flat rate)",
+        "tou": "Time-of-Use pilot (winter peak / off-peak, flat summer)",
+        "cpp": "Critical Peak Pricing pilot (event-based)",
+        "custom": "Custom flat rate (type your own, e.g. a municipal utility)"
       }
     }
   }
