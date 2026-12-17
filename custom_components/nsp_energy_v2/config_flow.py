@@ -16,7 +16,7 @@ from .const import (
 )
 
 RATE_BOX = selector.NumberSelector(selector.NumberSelectorConfig(
-    min=0, max=5, step=0.00001, mode=selector.NumberSelectorMode.BOX,
+    min=0, max=5, step="any", mode=selector.NumberSelectorMode.BOX,
     unit_of_measurement="$/kWh"))
 PCT_BOX = selector.NumberSelector(selector.NumberSelectorConfig(
     min=0, max=30, step=0.5, mode=selector.NumberSelectorMode.BOX,
