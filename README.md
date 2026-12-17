@@ -27,7 +27,7 @@ Base charge ($20.08/month) is not part of the per-kWh price.
 
 ## Automatic rate updates
 
-With **Update rates automatically** on, the integration reads your plan's page on nspower.ca once a day (and when you press **NSP Refresh Rates**).
+With **Update rates automatically** on, the integration checks your plan's page on nspower.ca **by itself**: right after setup, then every **7 days** (you can set 1–30 days). If the site can't be read, it tries again 6 hours later. Restarts don't reset the timer. You never have to press anything; **NSP Refresh Rates** is only there if you want an instant check, e.g. the day NSP announces new rates.
 
 * A new rate is only accepted if the page looks right and the rate moved less than 40%. Otherwise the last good rate stays and **NSP Rate Source** shows the error.
 * When NSP changes a rate you get a Home Assistant notification (can be turned off).
@@ -48,7 +48,7 @@ Nova Scotia HST is 14% (since April 1, 2025). Residential power bills get the **
 | `binary_sensor.nsp_cheapest_rate_now` | On while you're in the plan's cheapest period. Handy for automations. |
 | `sensor.nsp_rate_source` | Where the rates came from, last check, last error. |
 | `sensor.nsp_tax_active` | Yes/No, plus HST/rebate/effective tax. |
-| `button.nsp_refresh_rates` | Read nspower.ca now (auto-update only). |
+| `button.nsp_refresh_rates` | Optional: check nspower.ca right now (auto-update only). |
 
 Holidays treated as off-peak: New Year's Day, Heritage Day, Good Friday, Easter Monday, Victoria Day, Canada Day, Natal Day, Labour Day, Truth and Reconciliation Day, Thanksgiving, Remembrance Day, Christmas Day, Boxing Day.
 

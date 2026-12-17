@@ -49,6 +49,7 @@ CONF_HST = "hst_percent"
 CONF_REBATE = "rebate_percent"
 CONF_CPP_EVENT_ENTITY = "cpp_event_entity"
 CONF_NOTIFY_CHANGES = "notify_rate_changes"
+CONF_UPDATE_DAYS = "update_interval_days"
 
 # Manual rates are stored as "<plan>__<period>", e.g. "tod__peak".
 def rate_key(plan: str, period: str) -> str:
@@ -62,7 +63,8 @@ DEFAULT_REBATE = 9.0
 
 # Safety limits for values read from the website.
 MAX_AUTO_CHANGE = 0.40      # reject auto rates that move >40% from the last known
-UPDATE_INTERVAL_HOURS = 24
+DEFAULT_UPDATE_DAYS = 7     # NSP changes rates a few times a year
+CHECK_EVERY_HOURS = 6       # how often we look whether a refresh is due
 
 # Legacy (v2.x) keys, used only for migration.
 LEGACY_PEAK = "peak_price"

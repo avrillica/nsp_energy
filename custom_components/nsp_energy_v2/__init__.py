@@ -12,7 +12,6 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
-    async_track_point_in_time,
     async_track_state_change_event,
     async_track_time_change,
     async_track_time_interval,
@@ -23,10 +22,10 @@ from homeassistant.util import dt as dt_util
 from . import schedule
 from .const import (
     CONF_AUTO_UPDATE, CONF_CPP_EVENT_ENTITY, CONF_HST, CONF_INCLUDE_TAX,
-    CONF_NOTIFY_CHANGES, CONF_PLAN, CONF_REBATE, DEFAULT_HST, DEFAULT_RATES,
-    DEFAULT_REBATE, DOMAIN, LEGACY_DEFAULTS, LEGACY_MID, LEGACY_OFF,
+    CHECK_EVERY_HOURS, CONF_NOTIFY_CHANGES, CONF_PLAN, CONF_REBATE,
+    CONF_UPDATE_DAYS, DEFAULT_HST, DEFAULT_RATES, DEFAULT_REBATE, DEFAULT_UPDATE_DAYS, DOMAIN, LEGACY_DEFAULTS, LEGACY_MID, LEGACY_OFF,
     LEGACY_PEAK, MAX_AUTO_CHANGE, PLAN_PERIODS, PLAN_TOD,
-    PLATFORMS, RATE_URLS, SIGNAL_UPDATE, UPDATE_INTERVAL_HOURS, rate_key,
+    PLATFORMS, RATE_URLS, SIGNAL_UPDATE, rate_key,
 )
 from .parser import PARSERS, ParseError, page_text, sanity_check
 
@@ -51,6 +50,7 @@ class NSPRates:
         self.hst: float = float(cfg.get(CONF_HST, DEFAULT_HST))
         self.rebate: float = float(cfg.get(CONF_REBATE, DEFAULT_REBATE))
         self.notify: bool = cfg.get(CONF_NOTIFY_CHANGES, True)
+        self.every = timedelta(days=float(cfg.get(CONF_UPDATE_DAYS, DEFAULT_UPDATE_DAYS)))
         self.cpp_entity: str | None = cfg.get(CONF_CPP_EVENT_ENTITY) or None
         self.manual = {
             p: float(cfg.get(rate_key(self.plan, p), DEFAULT_RATES[self.plan][p]))
@@ -113,6 +113,7 @@ class NSPRates:
             self.fetched = saved.get("rates", {})
             if saved.get("last_success"):
                 self.last_success = dt_util.parse_datetime(saved["last_success"])
+                self.last_check = self.last_success
 
         self._unsubs.append(async_track_time_change(
             self.hass, self._tick, minute=0, second=1))
@@ -120,10 +121,11 @@ class NSPRates:
             self._unsubs.append(async_track_state_change_event(
                 self.hass, [self.cpp_entity], self._cpp_changed))
         if self.auto:
+            # Look every few hours whether a refresh is due. Survives restarts,
+            # because "due" is based on the saved time of the last check.
             self._unsubs.append(async_track_time_interval(
-                self.hass, self._interval_refresh,
-                timedelta(hours=UPDATE_INTERVAL_HOURS)))
-            self.hass.async_create_task(self.async_refresh())
+                self.hass, self._maybe_refresh, timedelta(hours=CHECK_EVERY_HOURS)))
+            self.hass.async_create_task(self._maybe_refresh(dt_util.now()))
 
     @callback
     def async_stop(self) -> None:
@@ -139,8 +141,20 @@ class NSPRates:
     def _cpp_changed(self, _event: Event) -> None:
         async_dispatcher_send(self.hass, self.signal)
 
-    async def _interval_refresh(self, _now: datetime) -> None:
-        await self.async_refresh()
+    @property
+    def next_refresh(self) -> datetime | None:
+        if not self.auto:
+            return None
+        if self.last_check is None:
+            return dt_util.now()
+        # After a failed read, retry in 6 hours instead of waiting a full interval.
+        wait = timedelta(hours=CHECK_EVERY_HOURS) if self.last_error else self.every
+        return self.last_check + wait
+
+    async def _maybe_refresh(self, _now: datetime) -> None:
+        due = self.next_refresh
+        if due is not None and dt_util.now() >= due - timedelta(minutes=5):
+            await self.async_refresh()
 
     async def async_refresh(self) -> None:
         """Read the plan's page on nspower.ca and adopt valid rates."""

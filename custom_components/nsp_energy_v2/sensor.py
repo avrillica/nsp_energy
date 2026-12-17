@@ -170,6 +170,8 @@ class RateStatus(NSPEntity, SensorEntity):
             "last_check": fmt(r.last_check),
             "last_success": fmt(r.last_success),
             "last_error": r.last_error,
+            "check_every_days": r.every.days,
+            "next_check": fmt(r.next_refresh),
             "rates_before_tax": r.base_rates,
             "manual_rates": r.manual,
         }

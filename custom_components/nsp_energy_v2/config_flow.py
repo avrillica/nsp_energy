@@ -10,8 +10,8 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_AUTO_UPDATE, CONF_CPP_EVENT_ENTITY, CONF_HST, CONF_INCLUDE_TAX,
-    CONF_NOTIFY_CHANGES, CONF_PLAN, CONF_REBATE, DEFAULT_HST, DEFAULT_RATES,
-    DEFAULT_REBATE, DOMAIN, PLAN_CPP, PLAN_PERIODS, PLAN_TOD, PLANS, RATE_URLS,
+    CONF_NOTIFY_CHANGES, CONF_PLAN, CONF_REBATE, CONF_UPDATE_DAYS, DEFAULT_HST,
+    DEFAULT_RATES, DEFAULT_REBATE, DEFAULT_UPDATE_DAYS, DOMAIN, PLAN_CPP, PLAN_PERIODS, PLAN_TOD, PLANS, RATE_URLS,
     rate_key,
 )
 
@@ -30,6 +30,10 @@ def _plan_schema(cur: dict[str, Any]) -> vol.Schema:
                 options=PLANS, translation_key="rate_plan",
                 mode=selector.SelectSelectorMode.LIST)),
         vol.Required(CONF_AUTO_UPDATE, default=cur.get(CONF_AUTO_UPDATE, True)): bool,
+        vol.Required(CONF_UPDATE_DAYS, default=cur.get(CONF_UPDATE_DAYS, DEFAULT_UPDATE_DAYS)):
+            selector.NumberSelector(selector.NumberSelectorConfig(
+                min=1, max=30, step=1, mode=selector.NumberSelectorMode.BOX,
+                unit_of_measurement="days")),
         vol.Required(CONF_NOTIFY_CHANGES, default=cur.get(CONF_NOTIFY_CHANGES, True)): bool,
         vol.Required(CONF_INCLUDE_TAX, default=cur.get(CONF_INCLUDE_TAX, True)): bool,
         vol.Required(CONF_HST, default=cur.get(CONF_HST, DEFAULT_HST)): PCT_BOX,

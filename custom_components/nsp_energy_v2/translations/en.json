@@ -6,10 +6,11 @@
     "step": {
       "user": {
         "title": "NSP Energy Monitor",
-        "description": "Pick the Nova Scotia Power rate plan shown on your bill. With auto-update on, the rates are read from nspower.ca once a day and whenever you press NSP Refresh Rates. Custom flat rate never updates automatically.",
+        "description": "Pick the Nova Scotia Power rate plan shown on your bill. With auto-update on, the rates are checked on nspower.ca automatically (every 7 days by default, and right after setup). You never need to press anything; NSP Refresh Rates is only for an instant check. Custom flat rate never updates automatically.",
         "data": {
           "rate_plan": "Rate plan",
           "auto_update": "Update rates automatically from nspower.ca",
+          "update_interval_days": "Check nspower.ca every",
           "notify_rate_changes": "Notify me when NSP changes the rates",
           "include_tax": "Include tax in prices",
           "hst_percent": "HST",
@@ -50,6 +51,7 @@
         "data": {
           "rate_plan": "Rate plan",
           "auto_update": "Update rates automatically from nspower.ca",
+          "update_interval_days": "Check nspower.ca every",
           "notify_rate_changes": "Notify me when NSP changes the rates",
           "include_tax": "Include tax in prices",
           "hst_percent": "HST",
