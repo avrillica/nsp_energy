@@ -2,5 +2,7 @@
   "name": "NSP Energy Monitor",
   "country": "CA",
   "homeassistant": "2024.11.0",
-  "render_readme": true
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "nsp_energy_v2.zip"
 }
