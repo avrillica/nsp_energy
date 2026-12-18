@@ -79,7 +79,7 @@ NSP announces events by text/email the day before. Make a helper (e.g. `input_bo
 ## Install
 
 **HACS / Marketplace:** add `https://github.com/avrillica/nsp_energy` as a custom repository (Integration), download, restart.
-**Manual:** copy `custom_components/nsp_energy_v2` into your `custom_components` folder and restart.
+**Manual:** download `nsp_energy_v2.zip` from the [latest release](https://github.com/avrillica/nsp_energy/releases/latest), unzip it into `custom_components/nsp_energy_v2` and restart.
 
 Then **Settings → Devices & Services → Add Integration → NSP Energy Monitor**. To change plan, rates or tax later, press **Configure** on the integration card.
 

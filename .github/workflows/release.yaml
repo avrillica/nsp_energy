@@ -1,0 +1,35 @@
+name: Release zip
+
+# On every published release, build nsp_energy_v2.zip from the integration
+# folder and attach it to the release. HACS / the Marketplace install from this
+# zip (hacs.json: zip_release), so the release page shows a download count.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    name: Build and upload zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stamp the release version into manifest.json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          jq --arg v "$VERSION" '.version = $v' custom_components/nsp_energy_v2/manifest.json > /tmp/manifest.json
+          mv /tmp/manifest.json custom_components/nsp_energy_v2/manifest.json
+
+      - name: Build zip (integration files at the zip root)
+        run: |
+          cd custom_components/nsp_energy_v2
+          zip -r "$GITHUB_WORKSPACE/nsp_energy_v2.zip" . -x "__pycache__/*" "*.pyc"
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" nsp_energy_v2.zip --clobber
